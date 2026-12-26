@@ -1,4 +1,4 @@
-import type Sharp from "sharp";
+import type { Region } from "sharp";
 export class Rectangle {
   constructor(
     public x1: number,
@@ -7,7 +7,7 @@ export class Rectangle {
     public y2: number,
   ) {}
 
-  extract(inner: Rectangle): Sharp.Region {
+  extract(inner: Rectangle): Region {
     return {
       ...inner.size(),
       left: inner.x1 - this.x1,

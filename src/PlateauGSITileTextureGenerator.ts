@@ -1,7 +1,11 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { SphericalMercator } from "@mapbox/sphericalmercator";
-import Sharp from "sharp";
+import Sharp, {
+  type OverlayOptions,
+  type Region,
+  type Sharp as SharpInstance,
+} from "sharp";
 import {
   MeshCodeLatitudeUnit,
   MeshCodeLongitudeUnit,
@@ -135,7 +139,7 @@ function getRegion(
   xyz: XYBounds,
   bbox: BoundingBox,
   tileOption: Required<PlateauGSITileOption>,
-): Sharp.Region | undefined {
+): Region | undefined {
   const inner = getInnerRectangle(sphericalMercator, bbox, tileOption);
   const size = inner.size();
   if (size.width < tileOption.tileSize || size.height < tileOption.tileSize) {
@@ -179,7 +183,7 @@ async function jointTile(
   buffers: Buffer[],
   langeX: number,
   tileSize: number,
-  extract: Sharp.Region,
+  extract: Region,
 ) {
   const image = Sharp({
     create: {
@@ -190,17 +194,15 @@ async function jointTile(
     },
   });
 
-  const compositeBlobs: Sharp.OverlayOptions[] = buffers.map(
-    (buffer, index) => {
-      const x = index % langeX;
-      const y = Math.floor(index / langeX);
-      return {
-        input: buffer,
-        left: x * tileSize - extract.left,
-        top: y * tileSize - extract.top,
-      };
-    },
-  );
+  const compositeBlobs: OverlayOptions[] = buffers.map((buffer, index) => {
+    const x = index % langeX;
+    const y = Math.floor(index / langeX);
+    return {
+      input: buffer,
+      left: x * tileSize - extract.left,
+      top: y * tileSize - extract.top,
+    };
+  });
 
   image.composite(compositeBlobs);
   image.jpeg();
@@ -212,7 +214,7 @@ async function jointTile(
  */
 async function saveToFile(
   meshCode: string,
-  image: Sharp.Sharp,
+  image: SharpInstance,
   imgDir: string | string[],
   zoomLevel: number,
 ) {
