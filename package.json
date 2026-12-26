@@ -28,6 +28,7 @@
     "build": "pnpm run buildTS && pnpm run demo && pnpm run typedocs",
     "server": "pnpm dlx browser-sync ./docs/demo -w --port 3456 --no-open",
     "run_task": "node ./esm/CLI.js generateTexture '53393599'",
+    "lint": "biome check .",
     "pre-commit": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
   },
   "repository": {
