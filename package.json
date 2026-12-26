@@ -19,14 +19,14 @@
   "scripts": {
     "test": "vitest --run --silent",
     "coverage": "vitest --run --coverage --silent",
-    "start:dev": "npm run server & npm run watch:tsc & npm run watch:demo",
+    "start:dev": "pnpm run server & pnpm run watch:tsc & pnpm run watch:demo",
     "buildTS": "tsc",
-    "typedocs": "npx typedoc --out ./docs/api src/index.ts",
+    "typedocs": "typedoc --out ./docs/api src/index.ts",
     "watch:tsc": "tsc -W --incremental",
-    "demo": "npx @masatomakino/gulptask-demo-page --copyTargets 'png', 'jpg', 'jpeg', 'obj'",
-    "watch:demo": "npm run demo -- -W",
-    "build": "npm run buildTS && npm run demo && npm run typedocs",
-    "server": "npx browser-sync ./docs/demo -w --port 3456 --no-open",
+    "demo": "gulptask-demo-page --copyTargets 'png', 'jpg', 'jpeg', 'obj'",
+    "watch:demo": "pnpm run demo -W",
+    "build": "pnpm run buildTS && pnpm run demo && pnpm run typedocs",
+    "server": "pnpm dlx browser-sync ./docs/demo -w --port 3456 --no-open",
     "run_task": "node ./esm/CLI.js generateTexture '53393599'",
     "pre-commit": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
   },
@@ -47,15 +47,20 @@
     "@types/three": "^0.178.1",
     "@types/utm": "^1.1.4",
     "@vitest/coverage-istanbul": "^3.2.4",
+    "babel-loader": "10.0.0",
     "jsdom": "^26.1.0",
+    "source-map-loader": "5.0.0",
     "three": "0.178.0",
+    "ts-loader": "9.4.2",
     "typedoc": "^0.28.12",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "3.2.4"
   },
   "dependencies": {
     "@mapbox/sphericalmercator": "^2.0.1",
     "@types/mapbox__sphericalmercator": "^1.2.3",
     "commander": "^14.0.0",
     "sharp": "^0.34.3"
-  }
+  },
+  "packageManager": "pnpm@12.16.1"
 }

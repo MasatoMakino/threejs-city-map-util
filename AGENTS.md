@@ -4,14 +4,14 @@ This file provides guidance to AI coding agents when working with code in this r
 
 ## Commands
 
-Git runs on the host. npm and the project scripts run in the DevContainer:
+Git runs on the host. pnpm and the project scripts run in the DevContainer:
 
 ```bash
 devcontainer up --workspace-folder .
-devcontainer exec --workspace-folder . npm ci
-devcontainer exec --workspace-folder . npm run buildTS
-devcontainer exec --workspace-folder . npm test
-devcontainer exec --workspace-folder . npx biome ci .
+devcontainer exec --workspace-folder . pnpm install --frozen-lockfile
+devcontainer exec --workspace-folder . pnpm run buildTS
+devcontainer exec --workspace-folder . pnpm test
+devcontainer exec --workspace-folder . pnpm exec biome ci .
 ```
 
-`__tests__/CLI.spec.ts` runs `esm/CLI.js`. Run `npm run buildTS` before `npm test`.
+`__tests__/CLI.spec.ts` runs `esm/CLI.js`. Run `pnpm run buildTS` before `pnpm test`.
