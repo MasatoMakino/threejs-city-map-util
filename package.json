@@ -52,7 +52,7 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@mapbox/sphericalmercator": "^2.0.1",
+    "@mapbox/sphericalmercator": "^2.0.2",
     "@types/mapbox__sphericalmercator": "^1.2.3",
     "commander": "^15.1.0",
     "sharp": "^0.35.6"
