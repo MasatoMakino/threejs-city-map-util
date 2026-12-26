@@ -57,7 +57,7 @@
     "@mapbox/sphericalmercator": "^2.0.1",
     "@types/mapbox__sphericalmercator": "^1.2.3",
     "commander": "^14.0.0",
-    "sharp": "^0.34.3"
+    "sharp": "^0.35.5"
   },
   "packageManager": "pnpm@12.16.1"
 }
