@@ -2,4 +2,3 @@ minimumReleaseAge: 10080
 trustPolicy: no-downgrade
 allowBuilds:
   esbuild: false
-  sharp: false
