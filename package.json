@@ -26,12 +26,9 @@
     "demo": "npx @masatomakino/gulptask-demo-page --copyTargets 'png', 'jpg', 'jpeg', 'obj'",
     "watch:demo": "npm run demo -- -W",
     "build": "npm run buildTS && npm run demo && npm run typedocs",
-    "server": "npx browser-sync ./docs/demo -w",
+    "server": "npx browser-sync ./docs/demo -w --port 3456 --no-open",
     "run_task": "node ./esm/CLI.js generateTexture '53393599'",
-    "prepare": "husky",
-    "preversion": "npx @masatomakino/release-helper preversion",
-    "postversion": "npx @masatomakino/release-helper postversion",
-    "release": "npx @masatomakino/release-helper release"
+    "pre-commit": "biome check --write --no-errors-on-unmatched --files-ignore-unknown=true"
   },
   "repository": {
     "type": "git",
@@ -46,14 +43,11 @@
   "devDependencies": {
     "@biomejs/biome": "2.1.4",
     "@masatomakino/gulptask-demo-page": "^0.10.1",
-    "@masatomakino/release-helper": "^0.2.0",
     "@types/node": "^24.1.0",
     "@types/three": "^0.178.1",
     "@types/utm": "^1.1.4",
     "@vitest/coverage-istanbul": "^3.2.4",
-    "husky": "^9.1.7",
     "jsdom": "^26.1.0",
-    "lint-staged": "^16.1.5",
     "three": "0.178.0",
     "typedoc": "^0.28.12",
     "typescript": "^5.8.3"
@@ -63,8 +57,5 @@
     "@types/mapbox__sphericalmercator": "^1.2.3",
     "commander": "^14.0.0",
     "sharp": "^0.34.3"
-  },
-  "lint-staged": {
-    "*.{js,ts,css,md}": "biome check --write"
   }
 }
