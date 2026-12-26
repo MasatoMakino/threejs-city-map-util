@@ -46,12 +46,12 @@
     "@types/node": "^24.1.0",
     "@types/three": "^0.178.1",
     "@types/utm": "^1.1.4",
-    "@vitest/coverage-istanbul": "^3.2.4",
+    "@vitest/coverage-istanbul": "^5.1.2",
     "jsdom": "^26.1.0",
     "three": "0.178.0",
     "typedoc": "^0.28.12",
     "typescript": "^5.8.3",
-    "vitest": "3.2.4"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@mapbox/sphericalmercator": "^2.0.1",
