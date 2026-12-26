@@ -10,6 +10,9 @@ import {
   PlateauModelLoader,
   PositionUtil,
 } from "../esm/index.js";
+import textureUrl from "./53393599_18.jpg";
+import buildingUrl from "./53393599_bldg_6677.obj?url";
+import demUrl from "./53393599_dem_6677.obj?url";
 import {
   initCamera,
   initControl,
@@ -44,18 +47,12 @@ export class Demo {
       35.65833333333333 + 2 / 3 / 8 / 10 / 2,
       139.7375 + 1 / 160,
     );
-    const model = await PlateauModelLoader.loadObjModel(
-      "./53393599_bldg_6677.obj",
-      origin,
-    );
-    const dem = await PlateauModelLoader.loadObjModel(
-      "./53393599_dem_6677.obj",
-      origin,
-    );
+    const model = await PlateauModelLoader.loadObjModel(buildingUrl, origin);
+    const dem = await PlateauModelLoader.loadObjModel(demUrl, origin);
 
     if (dem) {
       const loader = new TextureLoader();
-      const texture = loader.load("./53393599_18.jpg");
+      const texture = loader.load(textureUrl);
       texture.colorSpace = "srgb";
       dem.material = new MeshStandardMaterial({ map: texture });
       this.scene.add(dem);
