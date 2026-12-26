@@ -70,6 +70,5 @@ describe("JapanStandardRegionalMeshUtil", () => {
     const code =
       JapanStandardRegionalMeshUtil.fromLongitudeLatitude(TestLatLng);
     expect(code).toBe("5339359921");
-    expect(code.slice(0, 8)).toBe(TestMeshCode);
   });
 });

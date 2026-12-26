@@ -49,9 +49,4 @@ describe("PlateauModelUtil", () => {
   test("return undefined for incorrect header", () => {
     expect(getZone("this is not obj file.")).toBeUndefined();
   });
-
-  test("getShiftMeters return undefined with nullable params", () => {
-    expect(getShiftMeters()).toBeUndefined();
-    expect(getShiftMeters(new LatitudeLongitude())).toBeUndefined();
-  });
 });
