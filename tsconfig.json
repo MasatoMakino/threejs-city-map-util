@@ -5,6 +5,8 @@
     "moduleResolution": "Bundler" /* Specify how TypeScript looks up a file from a given module specifier. */,
     "lib": ["ES2021", "DOM"],
 
+    "types": ["node"],
+    "rootDir": "./src",
     "sourceMap": true /* Create source map files for emitted JavaScript files. */,
     "outDir": "./esm" /* Redirect output structure to the directory. */,
     "declaration": true,
