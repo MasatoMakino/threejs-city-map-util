@@ -1,23 +1,30 @@
-import { mkdir } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SphericalMercator } from "@mapbox/sphericalmercator";
-import Sharp, {
-  type OverlayOptions,
-  type Region,
-  type Sharp as SharpInstance,
-} from "sharp";
 import {
   MeshCodeLatitudeUnit,
   MeshCodeLongitudeUnit,
   toLatitudeLongitude,
 } from "./index.js";
 import { PlateauGSITileOption } from "./PlateauGSITileOption.js";
-import { Rectangle } from "./Rectangle.js";
+import { Rectangle, type Region } from "./Rectangle.js";
 import {
   type BoundingBox,
   cutBBoxToLatLngPoint,
   type XYBounds,
 } from "./SphericalMercatorUtil.js";
+import { type EncodedTile, joinTiles } from "./TileImage.js";
+
+/**
+ * Information about a generated texture file
+ */
+export interface GeneratedTextureInfo {
+  format: "jpeg";
+  width: number;
+  height: number;
+  /** File size in bytes */
+  size: number;
+}
 
 /**
  * PlateauモデルのメッシュIDから、そのモデルにスナップするテクスチャを国土地理院タイルを利用して生成する
@@ -31,35 +38,36 @@ import {
  *
  * @param meshCode - Japan Standard Regional Mesh Code
  * @param option - Options for GSI tile generation
- * @returns Promise resolving to the generated file path
+ * @returns Information about the generated file, or undefined if the mesh code or the zoom level gives no texture
  */
 export async function generatePlateauGSITileTexture(
   meshCode: string,
   option?: PlateauGSITileOption,
-) {
+): Promise<GeneratedTextureInfo | undefined> {
   const tileOption = PlateauGSITileOption.init(option);
   const textureSize = generateTextureSizeOption(meshCode, tileOption);
   if (textureSize == null) return undefined;
 
-  const buffers = await downloadTiles(
+  const tiles = await downloadTiles(
     textureSize.xyz,
     tileOption.style,
     tileOption.ext,
     tileOption.zoomLevel,
   );
-  const image = await jointTile(
-    buffers,
+  const image = joinTiles(
+    tiles,
     textureSize.xyz.maxX - textureSize.xyz.minX + 1,
     tileOption.tileSize,
     textureSize.region,
   );
 
-  return await saveToFile(
-    meshCode,
-    image,
-    tileOption.imgDir,
-    tileOption.zoomLevel,
-  );
+  await saveToFile(meshCode, image, tileOption.imgDir, tileOption.zoomLevel);
+  return {
+    format: "jpeg",
+    width: textureSize.region.width,
+    height: textureSize.region.height,
+    size: image.byteLength,
+  };
 }
 
 /**
@@ -159,34 +167,10 @@ function getRegion(
  */
 const maxTileBytes = 1_000_000;
 
-const tileSignatures = [
-  Buffer.from([0xff, 0xd8, 0xff]), // JPEG
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), // PNG
-];
-
 /**
- * sharp selects a decoder from the content. The signature check keeps a forged
- * response away from every decoder except JPEG and PNG. `Content-Type` is not
- * used, because the sender controls it.
+ * Fetch a tile from URL
  */
-function assertTileImage(url: string, image: Buffer): void {
-  if (image.byteLength > maxTileBytes) {
-    throw new Error(
-      `The tile ${url} is too large: ${image.byteLength} bytes, the limit is ${maxTileBytes} bytes`,
-    );
-  }
-  const isTileImage = tileSignatures.some((signature) =>
-    signature.equals(image.subarray(0, signature.length)),
-  );
-  if (!isTileImage) {
-    throw new Error(`The tile ${url} is not a JPEG or PNG image`);
-  }
-}
-
-/**
- * Fetch image from URL
- */
-async function getImage(url: string): Promise<Buffer> {
+async function getTile(url: string): Promise<EncodedTile> {
   const response = await fetch(url);
   if (!response.ok) {
     throw new Error(
@@ -194,8 +178,12 @@ async function getImage(url: string): Promise<Buffer> {
     );
   }
   const image = Buffer.from(await response.arrayBuffer());
-  assertTileImage(url, image);
-  return image;
+  if (image.byteLength > maxTileBytes) {
+    throw new Error(
+      `The tile ${url} is too large: ${image.byteLength} bytes, the limit is ${maxTileBytes} bytes`,
+    );
+  }
+  return { url, image };
 }
 
 /**
@@ -207,48 +195,14 @@ async function downloadTiles(
   ext: string,
   zoomLevel: number,
 ) {
-  const promises: Promise<Buffer>[] = [];
+  const promises: Promise<EncodedTile>[] = [];
   for (let y = xyz.minY; y <= xyz.maxY; y++) {
     for (let x = xyz.minX; x <= xyz.maxX; x++) {
       const url = `https://cyberjapandata.gsi.go.jp/xyz/${style}/${zoomLevel}/${x}/${y}.${ext}`;
-      promises.push(getImage(url));
+      promises.push(getTile(url));
     }
   }
-  return await Promise.all<Buffer>(promises);
-}
-
-/**
- * Join multiple tiles into a single image
- */
-async function jointTile(
-  buffers: Buffer[],
-  langeX: number,
-  tileSize: number,
-  extract: Region,
-) {
-  const image = Sharp({
-    create: {
-      width: extract.width,
-      height: extract.height,
-      channels: 3,
-      background: { b: 0, g: 0, r: 0 },
-    },
-  });
-
-  const compositeBlobs: OverlayOptions[] = buffers.map((buffer, index) => {
-    const x = index % langeX;
-    const y = Math.floor(index / langeX);
-    return {
-      input: buffer,
-      limitInputPixels: tileSize * tileSize,
-      left: x * tileSize - extract.left,
-      top: y * tileSize - extract.top,
-    };
-  });
-
-  image.composite(compositeBlobs);
-  image.jpeg();
-  return image;
+  return await Promise.all(promises);
 }
 
 /**
@@ -256,7 +210,7 @@ async function jointTile(
  */
 async function saveToFile(
   meshCode: string,
-  image: SharpInstance,
+  image: Uint8Array,
   imgDir: string | string[],
   zoomLevel: number,
 ) {
@@ -265,7 +219,7 @@ async function saveToFile(
   }
   const dir = join(process.cwd(), ...imgDir);
   await mkdir(dir, { recursive: true });
-  return await image.toFile(`${dir}/${meshCode}_${zoomLevel}.jpg`);
+  await writeFile(`${dir}/${meshCode}_${zoomLevel}.jpg`, image);
 }
 
 /**

@@ -1,4 +1,10 @@
-import type { Region } from "sharp";
+export interface Region {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 export class Rectangle {
   constructor(
     public x1: number,
