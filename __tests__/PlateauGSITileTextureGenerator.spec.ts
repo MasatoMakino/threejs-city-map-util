@@ -23,4 +23,13 @@ describe("PlateauGSITileTextureGenerator", () => {
     });
     expect(result).toBeUndefined();
   });
+
+  test("a tile that is not found rejects with its URL and status", async () => {
+    global.fetch = vi
+      .fn()
+      .mockImplementation(async () => new Response("", { status: 404 }));
+    await expect(generatePlateauGSITileTexture("53393599")).rejects.toThrow(
+      /https:\/\/cyberjapandata\.gsi\.go\.jp\/xyz\/seamlessphoto\/16\/\d+\/\d+\.jpg.*404/,
+    );
+  });
 });

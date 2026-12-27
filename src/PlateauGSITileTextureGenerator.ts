@@ -158,6 +158,11 @@ function getRegion(
  */
 async function getImage(url: string): Promise<Buffer> {
   const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(
+      `Failed to fetch the tile ${url}: HTTP status ${response.status}`,
+    );
+  }
   const arrayBuffer = await response.arrayBuffer();
   return Buffer.from(arrayBuffer);
 }
