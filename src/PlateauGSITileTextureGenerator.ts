@@ -154,6 +154,35 @@ function getRegion(
 }
 
 /**
+ * GSI tiles are tens of kilobytes each, so a larger body is not a tile.
+ */
+const maxTileBytes = 1_000_000;
+
+const tileSignatures = [
+  Buffer.from([0xff, 0xd8, 0xff]), // JPEG
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), // PNG
+];
+
+/**
+ * sharp selects a decoder from the content. The signature check keeps a forged
+ * response away from every decoder except JPEG and PNG. `Content-Type` is not
+ * used, because the sender controls it.
+ */
+function assertTileImage(url: string, image: Buffer): void {
+  if (image.byteLength > maxTileBytes) {
+    throw new Error(
+      `The tile ${url} is too large: ${image.byteLength} bytes, the limit is ${maxTileBytes} bytes`,
+    );
+  }
+  const isTileImage = tileSignatures.some((signature) =>
+    signature.equals(image.subarray(0, signature.length)),
+  );
+  if (!isTileImage) {
+    throw new Error(`The tile ${url} is not a JPEG or PNG image`);
+  }
+}
+
+/**
  * Fetch image from URL
  */
 async function getImage(url: string): Promise<Buffer> {
@@ -163,8 +192,9 @@ async function getImage(url: string): Promise<Buffer> {
       `Failed to fetch the tile ${url}: HTTP status ${response.status}`,
     );
   }
-  const arrayBuffer = await response.arrayBuffer();
-  return Buffer.from(arrayBuffer);
+  const image = Buffer.from(await response.arrayBuffer());
+  assertTileImage(url, image);
+  return image;
 }
 
 /**
@@ -204,6 +234,7 @@ async function jointTile(
     const y = Math.floor(index / langeX);
     return {
       input: buffer,
+      limitInputPixels: tileSize * tileSize,
       left: x * tileSize - extract.left,
       top: y * tileSize - extract.top,
     };
