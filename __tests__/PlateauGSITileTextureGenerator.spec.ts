@@ -47,10 +47,16 @@ describe("PlateauGSITileTextureGenerator", () => {
     );
   });
 
-  test("PNG tiles generate a texture", async () => {
+  test("a style that GSI provides as PNG generates a texture from .png URLs", async () => {
     mockTile(await createImage(256).png().toBuffer());
-    const result = await generatePlateauGSITileTexture("53393599");
+    const result = await generatePlateauGSITileTexture("53393599", {
+      style: "std",
+      ext: "png",
+    });
     expect(result).toMatchObject({ format: "jpeg", height: 478, width: 582 });
+    expect(global.fetch).toHaveBeenCalledWith(
+      expect.stringMatching(/\/std\/16\/\d+\/\d+\.png$/),
+    );
   });
 
   test.each(["webp", "gif", "tiff", "avif"] as const)(

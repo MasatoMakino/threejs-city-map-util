@@ -44,6 +44,7 @@ export async function generatePlateauGSITileTexture(
   const buffers = await downloadTiles(
     textureSize.xyz,
     tileOption.style,
+    tileOption.ext,
     tileOption.zoomLevel,
   );
   const image = await jointTile(
@@ -200,11 +201,16 @@ async function getImage(url: string): Promise<Buffer> {
 /**
  * Download tiles for XY bounds
  */
-async function downloadTiles(xyz: XYBounds, style: string, zoomLevel: number) {
+async function downloadTiles(
+  xyz: XYBounds,
+  style: string,
+  ext: string,
+  zoomLevel: number,
+) {
   const promises: Promise<Buffer>[] = [];
   for (let y = xyz.minY; y <= xyz.maxY; y++) {
     for (let x = xyz.minX; x <= xyz.maxX; x++) {
-      const url = `https://cyberjapandata.gsi.go.jp/xyz/${style}/${zoomLevel}/${x}/${y}.jpg`;
+      const url = `https://cyberjapandata.gsi.go.jp/xyz/${style}/${zoomLevel}/${x}/${y}.${ext}`;
       promises.push(getImage(url));
     }
   }
