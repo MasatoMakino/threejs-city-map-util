@@ -15,6 +15,15 @@ export class PlateauGSITileOption {
    */
   style?: string;
   /**
+   * タイルの拡張子
+   *
+   * タイル URL の {ext} 部分に相当する。配信形式は style ごとに決まっている。
+   *
+   * @see https://maps.gsi.go.jp/development/ichiran.html
+   * @default jpg
+   */
+  ext?: "jpg" | "png";
+  /**
    * 1タイルの画素数。
    * 国土地理院タイルでは原則256ピクセル。
    * @default 256
@@ -32,6 +41,7 @@ export class PlateauGSITileOption {
     option ??= {};
     option.zoomLevel = option?.zoomLevel ?? 16;
     option.style = option?.style ?? "seamlessphoto";
+    option.ext = option?.ext ?? "jpg";
     option.tileSize = option?.tileSize ?? 256;
     option.imgDir = option?.imgDir ?? ["gsiTexture"];
     return option as Required<PlateauGSITileOption>;
