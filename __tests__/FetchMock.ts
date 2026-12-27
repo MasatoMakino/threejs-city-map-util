@@ -1,4 +1,10 @@
-export const fetchMock = async () => {
+const defaultVertices = [
+  "-8234.160500 -37035.870200 24.802000",
+  "-8235.650500 -37039.034900 24.802000",
+  "-8256.108700 -37029.452100 24.802000",
+];
+
+export const createFetchMock = (vertices: string[]) => async () => {
   return {
     ok: true,
     status: 200,
@@ -9,9 +15,7 @@ export const fetchMock = async () => {
 # Number of Geometry Coordinates  : 3
 # Number of Texture  Coordinates  : 0
 # Number of Normal   Coordinates  : 0
-   v -8234.160500 -37035.870200 24.802000
-   v -8235.650500 -37039.034900 24.802000
-   v -8256.108700 -37029.452100 24.802000
+${vertices.map((v) => `   v ${v}`).join("\n")}
 # Number of Elements in set       : 1
    f 1 2 3
 # Total Number of Elements in file: 1
@@ -20,3 +24,5 @@ export const fetchMock = async () => {
     },
   };
 };
+
+export const fetchMock = createFetchMock(defaultVertices);

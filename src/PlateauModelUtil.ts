@@ -1,6 +1,6 @@
 import type { Vector3 } from "three";
 import { LatitudeLongitude } from "./LatitudeLongitude.js";
-import { toTransverseMercatorXZ } from "./PositionUtil.js";
+import { toPlaneRectangularXZ } from "./PlaneRectangularUtil.js";
 
 /**
  * PLATEAUモデル名から基準地域メッシュコードを取り出す。
@@ -49,5 +49,5 @@ export function getShiftMeters(
   zone?: LatitudeLongitude,
 ): Vector3 | undefined {
   if (meshCodeLatLng == null || zone == null) return undefined;
-  return toTransverseMercatorXZ(meshCodeLatLng, zone);
+  return toPlaneRectangularXZ(meshCodeLatLng, zone, zone);
 }
