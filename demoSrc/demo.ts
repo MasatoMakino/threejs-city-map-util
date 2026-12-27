@@ -8,7 +8,7 @@ import {
 import {
   LatitudeLongitude,
   PlateauModelLoader,
-  PositionUtil,
+  toPlaneRectangularXZ,
 } from "../esm/index.js";
 import textureUrl from "./53393599_18.jpg";
 import buildingUrl from "./53393599_bldg_6677.obj?url";
@@ -75,8 +75,9 @@ export class Demo {
         35.65864183184921,
         139.74544075634395,
       );
-      const targetPos = PositionUtil.toTransverseMercatorXZ(
+      const targetPos = toPlaneRectangularXZ(
         targetLatLng,
+        model.userData.zone,
         model.userData.origin,
       );
       dummy.position.copy(targetPos);

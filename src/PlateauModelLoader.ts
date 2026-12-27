@@ -3,7 +3,7 @@ import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
 import {
   JapanStandardRegionalMeshUtil,
   type LatitudeLongitude,
-  toTransverseMercatorXZ,
+  toPlaneRectangularXZ,
 } from "./index.js";
 import { getMeshCode, getShiftMeters, getZone } from "./PlateauModelUtil.js";
 
@@ -22,7 +22,7 @@ export async function loadAndOrientPlateauModel(
     JapanStandardRegionalMeshUtil.toLatitudeLongitude(meshCode);
   const zone = getZone(str);
   const shift = getShiftMeters(meshCodeLatLng, zone);
-  if (meshCodeLatLng == null || shift == null) {
+  if (meshCodeLatLng == null || zone == null || shift == null) {
     return undefined;
   }
   const group = new OBJLoader().parse(str);
@@ -39,7 +39,7 @@ export async function loadAndOrientPlateauModel(
   mesh.geometry.rotateX(-Math.PI / 2);
 
   //shift mesh position
-  const meshPos = toTransverseMercatorXZ(meshCodeLatLng, origin);
+  const meshPos = toPlaneRectangularXZ(meshCodeLatLng, zone, origin);
   mesh.position.add(meshPos);
 
   return mesh;
