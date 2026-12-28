@@ -43,11 +43,11 @@
     "@biomejs/biome": "2.6.11",
     "@masatomakino/demo-showcase": "^0.1.5",
     "@types/node": "^26.6.12",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "@types/utm": "^1.1.4",
     "@vitest/coverage-istanbul": "^5.1.2",
     "jsdom": "^31.3.0",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
